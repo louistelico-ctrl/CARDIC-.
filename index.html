@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Dic · Complete App</title>
+  <!-- Font Awesome (free) -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="container">
+
+  <!-- AUTH OVERLAY -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-box">
+      <div class="auth-logo"><i class="fas fa-car"></i> Car<span>Dic</span></div>
+      <div id="authFormContainer">
+        <div id="loginForm">
+          <h2>Welcome Back</h2>
+          <p class="sub">Sign in to connect with the car community</p>
+          <div class="auth-error" id="loginError">Invalid username or password</div>
+          <input type="text" id="loginUsername" placeholder="Email or username" autocomplete="username" />
+          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" />
+          <button class="auth-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+
+          <!-- OAuth buttons -->
+          <div class="auth-oauth" id="oauthButtons">
+            <button class="google-btn" id="googleLoginBtn"><i class="fab fa-google"></i> Continue with Google</button>
+            <button class="apple-btn" id="appleLoginBtn"><i class="fab fa-apple"></i> Continue with Apple</button>
+          </div>
+          <div class="auth-divider"><hr /> or <hr /></div>
+
+          <div class="auth-toggle">Don't have an account? <a id="showSignup">Create one</a></div>
+        </div>
+        <div id="signupForm" style="display:none;">
+          <h2>Join Car Dic</h2>
+          <p class="sub">Create your account and start sharing your passion</p>
+          <div class="auth-error" id="signupError">Please fill in all fields</div>
+          <div class="auth-success" id="signupSuccess">Account created! Please sign in.</div>
+          <input type="text" id="signupUsername" placeholder="Choose a username" autocomplete="off" />
+          <input type="text" id="signupDisplayName" placeholder="Display name (optional)" />
+          <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" autocomplete="new-password" />
+          <button class="auth-btn" id="signupBtn"><i class="fas fa-user-plus"></i> Create Account</button>
+          <div class="auth-toggle">Already have an account? <a id="showLogin">Sign in</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" style="display:none;">
+
+    <!-- navigation -->
+    <header class="navbar">
+      <div class="logo"><i class="fas fa-car"></i> Car<span>Dic</span></div>
+      <div class="nav-links">
+        <a class="active" data-view="feed"><i class="fas fa-home"></i> Feed</a>
+        <a data-view="garage"><i class="fas fa-users"></i> Garage</a>
+        <a data-view="showcase"><i class="fas fa-star"></i> Showcase</a>
+        <a data-view="messages"><i class="fas fa-envelope"></i> Messages <span class="nav-badge" id="msgNavBadge">0</span></a>
+        <a data-view="meets"><i class="fas fa-flag-checkered"></i> Meets <span class="nav-badge" id="meetNavBadge">0</span></a>
+        <a data-view="races"><i class="fas fa-trophy"></i> Races <span class="nav-badge" id="raceNavBadge">0</span></a>
+        <a data-view="videos"><i class="fas fa-video"></i> Videos <span class="nav-badge" id="videoNavBadge">0</span></a>
+        <a data-view="search"><i class="fas fa-search"></i> Search</a>
+        <a data-view="ai"><i class="fas fa-robot"></i> AI Assistant</a>
+        <a data-view="settings"><i class="fas fa-cog"></i> Settings</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-icon" id="notifBell">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot" id="notifDot"></span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-header">
+            <span>Notifications</span>
+            <button id="markAllRead">Mark all read</button>
+          </div>
+          <div id="notifList"></div>
+        </div>
+        <button class="btn-icon"><i class="fas fa-search"></i></button>
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> <span>Theme</span></button>
+        <div class="avatar" id="navAvatar">JD</div>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </header>
+
+    <!-- main feed + sidebar -->
+    <div class="feed">
+
+      <main>
+        <!-- FEED VIEW -->
+        <div class="feed-view active" id="feedView">
+          <div class="create-post">
+            <div class="avatar-sm" id="postAvatar">JD</div>
+            <input type="text" id="postInput" placeholder="Share your ride, ask a question..." />
+            <div class="post-actions-row">
+              <label class="upload-btn" for="fileUpload"><i class="fas fa-camera"></i></label>
+              <input type="file" id="fileUpload" class="upload-input" accept="image/*,video/*" />
+              <button type="submit" id="publishBtn"><i class="fas fa-paper-plane"></i> Post</button>
+            </div>
+          </div>
+          <div id="postsContainer"></div>
+        </div>
+
+        <!-- GARAGE VIEW -->
+        <div class="garage-view" id="garageView">
+          <div class="garage-header">
+            <h2><i class="fas fa-warehouse"></i> My Garage</h2>
+            <button class="add-car-btn" id="addCarBtn"><i class="fas fa-plus"></i> Add Car</button>
+          </div>
+          <div class="garage-grid" id="garageGrid"></div>
+          <div class="empty-garage" id="emptyGarage" style="display:none;">
+            <i class="fas fa-car-side"></i>
+            <h3>Your garage is empty</h3>
+            <p>Add your first car to show it off to the community!</p>
+          </div>
+        </div>
+
+        <!-- SHOWCASE VIEW -->
+        <div class="showcase-view" id="showcaseView">
+          <div class="showcase-header">
+            <h2><i class="fas fa-star"></i> Garage Showcase</h2>
+            <span style="font-size:0.9rem; color:var(--text-muted);">Submit your cars from the Garage tab</span>
+          </div>
+          <div id="cotmContainer"></div>
+          <div class="showcase-grid" id="showcaseGrid"></div>
+          <div id="pastWinnersContainer"></div>
+        </div>
+
+        <!-- MESSAGES VIEW -->
+        <div class="messages-view" id="messagesView">
+          <div class="messages-container">
+            <div class="msg-sidebar" id="msgSidebar">
+              <h3><i class="fas fa-comments"></i> Conversations</h3>
+              <div id="contactList"></div>
+            </div>
+            <div class="msg-chat" id="msgChat">
+              <div class="msg-chat-header" id="chatHeader">
+                <div class="chat-avatar">JD</div>
+                <div>
+                  <span class="chat-name" id="chatName">Select a conversation</span>
+                  <span class="chat-status" id="chatStatus">online</span>
+                </div>
+              </div>
+              <div class="msg-messages" id="msgMessages">
+                <div class="msg-empty">
+                  <i class="fas fa-comment-dots"></i>
+                  <p>Choose a contact to start messaging</p>
+                </div>
+              </div>
+              <div class="msg-input-wrap" id="msgInputWrap">
+                <input type="text" id="msgInput" placeholder="Type a message..." disabled />
+                <div class="msg-file-input-wrap">
+                  <label class="msg-file-btn" id="msgFileBtn"><i class="fas fa-paperclip"></i></label>
+                  <input type="file" id="msgFileInput" class="msg-file-input" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt" />
+                  <button class="msg-send-btn" id="msgSendBtn" disabled><i class="fas fa-paper-plane"></i> Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEETS VIEW -->
+        <div class="meets-view" id="meetsView">
+          <div class="meets-header">
+            <h2><i class="fas fa-flag-checkered"></i> Car Meets</h2>
+            <button class="create-meet-btn" id="createMeetBtn"><i class="fas fa-plus"></i> Host a Meet</button>
+          </div>
+          <div class="meets-grid" id="meetsGrid"></div>
+          <div class="empty-meets" id="emptyMeets" style="display:none;">
+            <i class="fas fa-calendar-plus"></i>
+            <h3>No meets scheduled yet</h3>
+            <p>Host a meet and bring the car community together!</p>
+          </div>
+        </div>
+
+        <!-- RACES VIEW -->
+        <div class="races-view" id="racesView">
+          <div class="race-auto-update-banner">
+            <div class="update-info">
+              <i class="fas fa-sync-alt fa-spin"></i>
+              <span>Auto-updating from <strong>Google</strong> · <span id="lastUpdateTime">Just now</span></span>
+            </div>
+            <div class="update-status">
+              <span class="status-dot"></span>
+              <span>Live</span>
+              <span style="margin-left:12px; font-size:0.7rem; color:var(--text-muted);">⏱️ next update in <span id="countdownTimer">30</span>s</span>
+            </div>
+          </div>
+
+          <div class="race-livestream" id="raceLivestream">
+            <div class="livestream-header">
+              <i class="fas fa-circle" style="color:#ff0000;"></i>
+              <span>🔴 LIVE NOW — Watch the race!</span>
+            </div>
+            <div class="livestream-wrapper">
+              <iframe id="livestreamIframe" src="https://www.youtube.com/embed/live_stream?channel=UCB_qr75-ydFVKSF9Dmo6izg" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="livestream-controls">
+              <button class="yt-live-find-btn" id="findLiveStreamBtn"><i class="fab fa-youtube"></i> Find Live Stream</button>
+              <button id="clearLiveStreamBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="races-header">
+            <h2><i class="fas fa-trophy"></i> Global Racing Events</h2>
+            <div class="race-controls">
+              <div class="auto-update-indicator">
+                <span class="live-dot"></span>
+                <span>Live</span>
+              </div>
+              <button class="refresh-btn" id="refreshRacesBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+              <button class="google-live-btn" id="googleLiveRacesBtn"><i class="fab fa-google"></i> Search Live</button>
+            </div>
+            <div class="race-filter">
+              <button class="active" data-filter="all">All</button>
+              <button data-filter="f1">F1</button>
+              <button data-filter="indy">IndyCar</button>
+              <button data-filter="wec">WEC</button>
+              <button data-filter="nascar">NASCAR</button>
+              <button data-filter="wrc">WRC</button>
+              <button data-filter="moto">MotoGP</button>
+            </div>
+          </div>
+          <div class="races-grid" id="racesGrid"></div>
+        </div>
+
+        <!-- VIDEOS VIEW -->
+        <div class="videos-view" id="videosView">
+          <div class="videos-header">
+            <h2><i class="fas fa-video"></i> Race Videos</h2>
+            <button class="upload-video-btn" id="uploadVideoBtn"><i class="fas fa-upload"></i> Upload Video</button>
+          </div>
+          <div class="videos-grid" id="videosGrid"></div>
+        </div>
+
+        <!-- SEARCH VIEW -->
+        <div class="search-view" id="searchView">
+          <div class="search-header">
+            <h2><i class="fas fa-search"></i> Search Car Companies</h2>
+            <div class="search-bar-wrap">
+              <input type="text" id="searchInput" placeholder="Search for a car brand or model..." autofocus />
+              <div class="search-buttons">
+                <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i> Search</button>
+                <button class="google-btn" id="googleSearchBtn"><i class="fab fa-google"></i> Google</button>
+              </div>
+            </div>
+          </div>
+          <div class="search-results" id="searchResults">
+            <div class="result-count" id="resultCount">Showing <strong>16</strong> top car companies</div>
+            <div class="search-grid" id="searchGrid"></div>
+            <div class="search-google-section" id="googleSearchSection">
+              <div class="google-info">
+                <i class="fab fa-google"></i>
+                <span>Not finding what you're looking for? <strong>Search the web with Google</strong></span>
+              </div>
+              <button class="google-go-btn" id="googleGoBtn"><i class="fab fa-google"></i> Search on Google</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI ASSISTANT VIEW (full page) -->
+        <div class="ai-view" id="aiView">
+          <div class="ai-container">
+            <div class="ai-header">
+              <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+              <div class="ai-title">Car Dic AI Assistant</div>
+              <div class="ai-status"><span class="status-dot"></span> Online</div>
+            </div>
+            <div class="ai-messages" id="aiMessages">
+              <div class="ai-message bot">
+                👋 Hello! I'm your Car Dic AI Assistant. I automatically search the web for the best answer.
+                <br><br>
+                Ask me anything about cars – I'll find the latest info!
+                <span class="msg-time">Just now</span>
+              </div>
+            </div>
+            <div class="ai-input-wrap">
+              <input type="text" id="aiInput" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter') sendAIMessage()" />
+              <button class="ai-send-btn" id="aiSendBtn" onclick="sendAIMessage()"><i class="fas fa-paper-plane"></i> Send</button>
+              <button class="ai-google-btn" id="aiGoogleBtn" onclick="searchOnGoogleAI()"><i class="fab fa-google"></i> Search</button>
+            </div>
+            <div class="ai-suggestions">
+              <button onclick="askAI('Best sports cars under $50k?')">🏎️ Sports cars</button>
+              <button onclick="askAI('Compare Toyota Supra and Nissan Z')">🔍 Compare</button>
+              <button onclick="askAI('Most reliable car brand?')">🛡️ Reliability</button>
+              <button onclick="askAI('Tell me about the Porsche 911')">🏁 Porsche 911</button>
+              <button onclick="askAI('Best electric cars?')">🔋 EVs</button>
+              <button onclick="askAI('How often change oil?')">🔧 Maintenance</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div class="settings-view" id="settingsView">
+          <div class="settings-container">
+            <h2><i class="fas fa-cog"></i> Settings</h2>
+            <div class="settings-section">
+              <h3><i class="fas fa-user"></i> Profile</h3>
+              <div class="settings-item">
+                <div class="profile-pic-preview" id="profilePicPreview">JD</div>
+                <div class="item-label">Display Name <small>Your public username</small></div>
+                <div class="item-control"><input type="text" id="displayNameInput" value="JD" /><button class="btn-save" id="saveDisplayName">Save</button></div>
+              </div>
+              <div class="settings-item">
+                <div class="item-label">Bio <small>Tell other enthusiasts about yourself</small></div>
+                <div class="item-control" style="flex:1;"><input type="text" id="bioInput" placeholder="Car enthusiast..." value="Building dreams one bolt at a time 🏎️" /><button class="btn-save" id="saveBio">Save</button></div>
+              </div>
+              <div class="settings-item">
+                <div class="item-label">Profile Picture <small>Upload an image or paste a URL</small></div>
+                <div class="item-control">
+                  <input type="file" id="avatarFileInput" accept="image/*" style="max-width:160px;" />
+                  <button class="btn-save" id="uploadAvatarBtn"><i class="fas fa-upload"></i> Upload</button>
+                  <input type="url" id="avatarUrlInput" placeholder="https://example.com/avatar.jpg" style="min-width:140px;" />
+                  <button class="btn-save" id="saveAvatar">Set URL</button>
+                  <button class="btn-danger" id="resetAvatar">Reset</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3><i class="fas fa-lock"></i> Privacy</h3>
+              <div class="settings-item">
+                <div class="item-label">Private Account <small>Only approved followers can see your posts</small></div>
+                <div class="item-control"><div class="toggle-switch" id="privateToggle"><div class="toggle-knob"></div></div><span class="status-badge" id="privateStatus">Public</span></div>
+              </div>
+              <div class="settings-item">
+                <div class="item-label">Show Online Status <small>Let others see when you're active</small></div>
+                <div class="item-control"><div class="toggle-switch active" id="onlineToggle"><div class="toggle-knob"></div></div><span class="status-badge success" id="onlineStatus">Online</span></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3><i class="fas fa-bell"></i> Notifications</h3>
+              <div class="settings-item">
+                <div class="item-label">Push Notifications <small>Get alerts for messages and mentions</small></div>
+                <div class="item-control"><div class="toggle-switch active" id="pushToggle"><div class="toggle-knob"></div></div><span class="status-badge success" id="pushStatus">Enabled</span></div>
+              </div>
+              <div class="settings-item">
+                <div class="item-label">Email Notifications <small>Receive updates via email</small></div>
+                <div class="item-control"><div class="toggle-switch" id="emailToggle"><div class="toggle-knob"></div></div><span class="status-badge" id="emailStatus">Disabled</span></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3><i class="fab fa-youtube"></i> YouTube API</h3>
+              <div class="settings-item">
+                <div class="item-label">YouTube API Key <small>For live stream search</small></div>
+                <div class="item-control">
+                  <input type="text" id="youtubeApiKey" placeholder="Paste your YouTube Data API v3 key" />
+                  <button class="btn-save" id="saveYoutubeKey">Save</button>
+                  <button class="btn-save" id="testYoutubeKey">Test</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3><i class="fas fa-globe"></i> Web Search</h3>
+              <div class="settings-item">
+                <div class="item-label">SerpAPI Key <small>For Google search (get free key at serpapi.com)</small></div>
+                <div class="item-control">
+                  <input type="text" id="serpApiKey" placeholder="Paste your SerpAPI key" />
+                  <button class="btn-save" id="saveSerpKey">Save</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3><i class="fas fa-user-shield"></i> Account</h3>
+              <div class="settings-item">
+                <div class="item-label">Change Password <small>Update your account password</small></div>
+                <div class="item-control"><input type="password" id="newPassword" placeholder="New password" style="min-width:140px;" /><input type="password" id="confirmPassword" placeholder="Confirm password" style="min-width:140px;" /><button class="btn-save" id="savePassword">Update</button></div>
+              </div>
+              <div class="settings-item">
+                <div class="item-label">Danger Zone <small>Permanently delete your account</small></div>
+                <div class="item-control"><button class="btn-danger" id="deleteAccountBtn"><i class="fas fa-trash-alt"></i> Delete Account</button></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3><i class="fas fa-info-circle"></i> About</h3>
+              <div class="settings-item">
+                <div class="item-label">Car Dic v2.0 <small>Built for enthusiasts, by enthusiasts</small></div>
+                <div class="item-control"><span class="status-badge">© 2026</span><span class="status-badge success"><i class="fas fa-check-circle"></i> All systems go</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <h3><i class="fas fa-fire" style="color:var(--accent);"></i> trending</h3>
+          <div class="trend-item"><span class="trend-name"><i class="fas fa-hashtag"></i>JDM</span><span class="trend-count">2.1k</span></div>
+          <div class="trend-item"><span class="trend-name"><i class="fas fa-hashtag"></i>LSswap</span><span class="trend-count">1.4k</span></div>
+          <div class="trend-item"><span class="trend-name"><i class="fas fa-hashtag"></i>Porsche911</span><span class="trend-count">980</span></div>
+          <div class="trend-item"><span class="trend-name"><i class="fas fa-hashtag"></i>drift</span><span class="trend-count">760</span></div>
+          <div class="trend-item"><span class="trend-name"><i class="fas fa-hashtag"></i>evswap</span><span class="trend-count">340</span></div>
+        </div>
+        <div class="sidebar-card">
+          <h3><i class="fas fa-users"></i> popular garages</h3>
+          <div class="club-item"><i class="fas fa-flag-checkered"></i><span>TrackAddicts</span><small>1.2k</small><button class="btn-join">join</button></div>
+          <div class="club-item"><i class="fas fa-tools"></i><span>RestoMod</span><small>890</small><button class="btn-join">join</button></div>
+          <div class="club-item"><i class="fas fa-bolt"></i><span>EVolution</span><small>650</small><button class="btn-join">join</button></div>
+          <div class="club-item"><i class="fas fa-gas-pump"></i><span>RotaryNation</span><small>540</small><button class="btn-join">join</button></div>
+          <div style="margin-top:12px; text-align:right;"><span style="color:var(--accent); font-weight:500; font-size:0.9rem;">see all <i class="fas fa-arrow-right"></i></span></div>
+        </div>
+        <div class="sidebar-card">
+          <h3><i class="fas fa-calendar-alt"></i> upcoming meets</h3>
+          <div id="upcomingMeetsSidebar"><p style="color:var(--text-muted); font-size:0.9rem;">No meets scheduled</p></div>
+        </div>
+        <div class="sidebar-card">
+          <h3><i class="fas fa-trophy" style="color:var(--accent);"></i> next race</h3>
+          <div id="nextRaceSidebar"><p style="color:var(--text-muted); font-size:0.9rem;">Loading races...</p></div>
+        </div>
+        <div class="sidebar-card about">
+          <h3><i class="fas fa-car"></i> Car Dic</h3>
+          <p style="font-size:0.9rem;">The social garage for petrolheads. Share builds, ask questions, and find your crew. #CarDic</p>
+          <div class="social-icons"><i class="fab fa-instagram"></i><i class="fab fa-youtube"></i><i class="fab fa-discord"></i></div>
+        </div>
+      </aside>
+    </div>
+
+    <div style="text-align:center; margin-top:48px; color:var(--text-muted); font-size:0.8rem; border-top:1px solid var(--footer-border); padding-top:24px;">
+      <i class="fas fa-car-side"></i> Car Dic · built for enthusiasts · 2026
+    </div>
+  </div>
+  <!-- END MAIN APP -->
+
+  <!-- MODEL DETAIL MODAL -->
+  <div class="model-modal-overlay" id="modelModal">
+    <div class="model-modal">
+      <button class="close-modal" id="closeModelModal">&times;</button>
+      <div class="model-modal-image" id="modelModalImage">
+        <div class="placeholder-icon"><i class="fas fa-car"></i></div>
+      </div>
+      <div class="model-modal-name" id="modelModalName">Model Name</div>
+      <div class="model-modal-brand" id="modelModalBrand"><i class="fas fa-building"></i> Brand</div>
+      <div class="model-modal-desc" id="modelModalDesc">Description of the model goes here.</div>
+      <div class="model-modal-specs" id="modelModalSpecs">
+        <div class="spec-item"><span class="spec-label">Year</span><span class="spec-value">2024</span></div>
+        <div class="spec-item"><span class="spec-label">Engine</span><span class="spec-value">V8</span></div>
+        <div class="spec-item"><span class="spec-label">Horsepower</span><span class="spec-value">500 hp</span></div>
+        <div class="spec-item"><span class="spec-label">0-60 mph</span><span class="spec-value">3.5 sec</span></div>
+        <div class="spec-item"><span class="spec-label">Top Speed</span><span class="spec-value">200 mph</span></div>
+        <div class="spec-item"><span class="spec-label">Drivetrain</span><span class="spec-value">RWD</span></div>
+      </div>
+      <div class="model-modal-actions">
+        <button class="like-model"><i class="far fa-heart"></i> Like</button>
+        <button><i class="fas fa-share-alt"></i> Share</button>
+        <button><i class="fas fa-plus-circle"></i> Add to Garage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CAR MODAL -->
+  <div class="modal-overlay" id="addCarModal">
+    <div class="modal">
+      <button class="close-modal" id="closeCarModal">&times;</button>
+      <h3><i class="fas fa-plus-circle"></i> Add Car to Garage</h3>
+      <form id="addCarForm">
+        <label>Car Name / Model *</label>
+        <input type="text" id="carName" placeholder="e.g. BMW E30 M3" required />
+        <div class="form-row">
+          <div><label>Year</label><input type="number" id="carYear" placeholder="e.g. 1989" /></div>
+          <div><label>Engine</label><input type="text" id="carEngine" placeholder="e.g. S14 2.3L" /></div>
+        </div>
+        <label>Specs / Mods</label>
+        <textarea id="carSpecs" placeholder="e.g. Coilovers, ITBs, track setup..."></textarea>
+        <label>Car Image</label>
+        <div class="file-input-wrap" id="fileDropZone">
+          <i class="fas fa-cloud-upload-alt" style="font-size:2rem; display:block; margin-bottom:8px;"></i>
+          <p>Click or drag an image file here</p>
+          <input type="file" id="carImageFile" accept="image/*" />
+          <div class="file-name" id="carImageFileName">No file selected</div>
+          <img class="file-preview" id="carImagePreview" style="display:none;" alt="Preview" />
+        </div>
+        <button type="submit" class="submit-btn"><i class="fas fa-save"></i> Add to Garage</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREATE MEET MODAL -->
+  <div class="modal-overlay" id="createMeetModal">
+    <div class="modal">
+      <button class="close-modal" id="closeMeetModal">&times;</button>
+      <h3><i class="fas fa-flag-checkered"></i> Host a Car Meet</h3>
+      <form id="createMeetForm">
+        <label>Meet Title *</label>
+        <input type="text" id="meetTitle" placeholder="e.g. Saturday Morning Cars & Coffee" required />
+        <div class="form-row">
+          <div><label>Date *</label><input type="date" id="meetDate" required /></div>
+          <div><label>Time *</label><input type="time" id="meetTime" required /></div>
+        </div>
+        <label>Location *</label>
+        <input type="text" id="meetLocation" placeholder="e.g. Irvine, CA" required />
+        <label>Description</label>
+        <textarea id="meetDesc" placeholder="What's the meet about? Any special cars or activities?"></textarea>
+        <label>Meet Image URL (optional)</label>
+        <input type="url" id="meetImage" placeholder="https://example.com/meet.jpg" />
+        <button type="submit" class="submit-btn"><i class="fas fa-calendar-plus"></i> Host Meet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPLOAD VIDEO MODAL -->
+  <div class="modal-overlay" id="uploadVideoModal">
+    <div class="modal">
+      <button class="close-modal" id="closeVideoModal">&times;</button>
+      <h3><i class="fas fa-video"></i> Upload Race Video</h3>
+      <form id="uploadVideoForm">
+        <label>Video Title *</label>
+        <input type="text" id="videoTitle" placeholder="e.g. 2026 Monaco GP Highlights" required />
+        <label>Description</label>
+        <textarea id="videoDesc" placeholder="What's this video about?"></textarea>
+        <label>Video Source</label>
+        <div class="img-upload-option">
+          <button type="button" id="videoFileOption" class="active">📁 Upload File</button>
+          <button type="button" id="videoLinkOption">🔗 Online Link</button>
+        </div>
+        <div id="videoFileSection">
+          <div class="file-input-wrap" id="videoDropZone">
+            <i class="fas fa-cloud-upload-alt" style="font-size:2rem; display:block; margin-bottom:8px;"></i>
+            <p>Click or drag a video file here</p>
+            <input type="file" id="videoFileInput" accept="video/*" />
+            <div class="file-name" id="videoFileName">No file selected</div>
+          </div>
+        </div>
+        <div id="videoLinkSection" style="display:none;">
+          <input type="url" id="videoLinkInput" placeholder="https://www.youtube.com/watch?v=... or direct video URL" />
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Supports YouTube, Vimeo, and direct video links</p>
+        </div>
+        <button type="submit" class="submit-btn"><i class="fas fa-upload"></i> Upload Video</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating AI Button -->
+  <div class="ai-float-btn" id="aiFloatingButton" title="Open AI Assistant">
+    <span class="pulse-ring"></span>
+    <i class="fas fa-robot"></i>
+  </div>
+
+  <!-- AI Chat Panel (side panel) -->
+  <div class="ai-panel-overlay" id="aiPanelOverlay"></div>
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-panel-header">
+      <div class="ai-title"><i class="fas fa-robot"></i> Car Dic AI</div>
+      <button class="ai-close" id="aiPanelClose">&times;</button>
+    </div>
+    <div class="ai-panel-messages" id="aiPanelMessages">
+      <div class="ai-msg bot">
+        👋 Hi! I automatically search Google for the best answer. Ask me anything about cars!
+        <span class="msg-time">Just now</span>
+      </div>
+    </div>
+    <div class="ai-panel-suggestions" id="aiPanelSuggestions">
+      <button onclick="sendPanelMessage('Best sports cars under $50k?')">🏎️ Sports cars</button>
+      <button onclick="sendPanelMessage('Compare Toyota Supra and Nissan Z')">🔍 Compare</button>
+      <button onclick="sendPanelMessage('Most reliable car brand?')">🛡️ Reliability</button>
+      <button onclick="sendPanelMessage('Tell me about the Porsche 911')">🏁 Porsche 911</button>
+      <button onclick="sendPanelMessage('Best electric cars?')">🔋 EVs</button>
+      <button onclick="sendPanelMessage('How often change oil?')">🔧 Maintenance</button>
+    </div>
+    <div class="ai-panel-input">
+      <input type="text" id="aiPanelInput" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter') sendPanelMessage()" />
+      <button id="aiPanelSendBtn" onclick="sendPanelMessage()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>
